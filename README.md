@@ -12,8 +12,7 @@ It allows users to visually select resistor band colors and calculates the corre
 
 ## 📸 Preview
 
-> Add screenshots or a GIF here if you’d like
-> *Tip: You can use tools like Snipping Tool, ShareX, or LICEcap*
+<img width="2042" height="3824" alt="resistor" src="https://github.com/user-attachments/assets/706be334-5825-426b-afeb-656a9519e2a1" />
 
 ## 🚀 How to Use
 
