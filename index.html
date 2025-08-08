@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Resistor Color Code Calculator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 20px;
+      color: #333;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+      padding: 40px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      font-weight: 300;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #7f8c8d;
+      margin-bottom: 40px;
+      font-size: 1.1rem;
+    }
+
+    .band-selector {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 40px;
+    }
+
+    .band-btn {
+      background: linear-gradient(145deg, #e74c3c, #c0392b);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 25px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+    }
+
+    .band-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+    }
+
+    .band-btn.active {
+      background: linear-gradient(145deg, #2c3e50, #34495e);
+      box-shadow: 0 4px 15px rgba(44, 62, 80, 0.3);
+    }
+
+    .resistor-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 40px 0;
+      padding: 30px;
+      background: #f8f9fa;
+      border-radius: 15px;
+      position: relative;
+    }
+
+    .resistor-body {
+      width: 300px;
+      height: 80px;
+      background: linear-gradient(to bottom, #d4a574, #c8956d);
+      border-radius: 40px;
+      position: relative;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .resistor-body::before,
+    .resistor-body::after {
+      content: '';
+      position: absolute;
+      width: 60px;
+      height: 4px;
+      background: #34495e;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .resistor-body::before {
+      left: -60px;
+    }
+
+    .resistor-body::after {
+      right: -60px;
+    }
+
+    .bands-container {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      height: 100%;
+    }
+
+    .band {
+      width: 20px;
+      height: 70px;
+      background: #bdc3c7;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border-radius: 2px;
+      position: relative;
+      border: 2px solid transparent;
+    }
+
+    .band:hover {
+      transform: scale(1.1);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    .band.selected {
+      border: 2px solid #e74c3c;
+      box-shadow: 0 0 10px rgba(231, 76, 60, 0.5);
+    }
+
+    .band-label {
+      position: absolute;
+      bottom: -25px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.7rem;
+      font-weight: bold;
+      color: #7f8c8d;
+      white-space: nowrap;
+    }
+
+    .colors-section h3 {
+      text-align: center;
+      color: #2c3e50;
+      margin-bottom: 20px;
+      font-size: 1.3rem;
+    }
+
+    .colors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .color-option {
+      width: 80px;
+      height: 60px;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      border: 3px solid transparent;
+      transition: all 0.3s ease;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 5px;
+    }
+
+    .color-option:hover {
+      border: 3px solid #e74c3c;
+      transform: translateY(-3px);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+    }
+
+    .color-name {
+      background: rgba(0,0,0,0.7);
+      color: white;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: bold;
+    }
+
+    .result-section {
+      background: linear-gradient(135deg, #2c3e50, #34495e);
+      color: white;
+      padding: 30px;
+      border-radius: 15px;
+      text-align: center;
+      margin-top: 30px;
+    }
+
+    .result-section h3 {
+      margin-bottom: 15px;
+      font-size: 1.5rem;
+      color: #ecf0f1;
+    }
+
+    .resistance-value {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #e74c3c;
+      margin-bottom: 10px;
+    }
+
+    .tolerance-value {
+      font-size: 1.2rem;
+      color: #f39c12;
+    }
+
+    .instruction {
+      text-align: center;
+      color: #7f8c8d;
+      font-style: italic;
+      margin: 20px 0;
+    }
+
+    .clear-btn {
+      background: linear-gradient(145deg, #e74c3c, #c0392b);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      margin-top: 15px;
+      transition: all 0.3s ease;
+    }
+
+    .clear-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(231, 76, 60, 0.3);
+    }
+
+    .chart-section {
+      background: #f8f9fa;
+      padding: 30px;
+      border-radius: 15px;
+      margin-top: 30px;
+    }
+
+    .chart-section h3 {
+      text-align: center;
+      color: #2c3e50;
+      margin-bottom: 25px;
+      font-size: 1.5rem;
+    }
+
+    .chart-container {
+      overflow-x: auto;
+      margin-bottom: 30px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .color-chart {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      min-width: 700px;
+    }
+
+    .color-chart th {
+      background: linear-gradient(145deg, #34495e, #2c3e50);
+      color: white;
+      padding: 15px 10px;
+      font-weight: 600;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    .color-chart td {
+      padding: 12px 10px;
+      text-align: center;
+      border-bottom: 1px solid #ecf0f1;
+      font-size: 0.9rem;
+    }
+
+    .color-chart tr:hover {
+      background: #f1f2f6;
+    }
+
+    .color-sample {
+      width: 40px;
+      height: 25px;
+      border-radius: 5px;
+      margin: 0 auto;
+      border: 1px solid #ddd;
+      display: block;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .info-card {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      border-left: 4px solid #e74c3c;
+    }
+
+    .info-card h4 {
+      color: #2c3e50;
+      margin-bottom: 15px;
+      font-size: 1.1rem;
+    }
+
+    .info-card p {
+      margin: 8px 0;
+      color: #555;
+      font-size: 0.9rem;
+    }
+
+    .chart-info {
+      margin-top: 25px;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 20px;
+      }
+      
+      h1 {
+        font-size: 2rem;
+      }
+      
+      .resistor-body {
+        width: 250px;
+        height: 60px;
+      }
+      
+      .band {
+        width: 16px;
+        height: 50px;
+      }
+      
+      .colors-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      
+      .color-option {
+        width: 60px;
+        height: 45px;
+      }
+
+      .chart-section {
+        padding: 20px;
+      }
+
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Resistor Color Code Calculator</h1>
+    <p class="subtitle">Calculate resistance values from color bands</p>
+    
+    <div class="band-selector">
+      <button class="band-btn active" onclick="setBandCount(4)">4-Band</button>
+      <button class="band-btn" onclick="setBandCount(5)">5-Band</button>
+      <button class="band-btn" onclick="setBandCount(6)">6-Band</button>
+    </div>
+
+    <div class="resistor-container">
+      <div class="resistor-body">
+        <div class="bands-container" id="bandsContainer"></div>
+      </div>
+    </div>
+
+    <p class="instruction">Click on a band above, then select a color below</p>
+
+    <div class="colors-section">
+      <h3>Select Color</h3>
+      <div class="colors-grid" id="colorsGrid"></div>
+      <div style="text-align: center;">
+        <button class="clear-btn" onclick="clearBands()">Clear All Bands</button>
+      </div>
+    </div>
+
+    <div class="result-section">
+      <h3>Resistance Value</h3>
+      <div class="resistance-value" id="resistanceValue">Select colors to calculate</div>
+      <div class="tolerance-value" id="toleranceValue"></div>
+    </div>
+
+    <div class="chart-section">
+      <h3>Resistor Color Code Reference Chart</h3>
+      <div class="chart-container">
+        <table class="color-chart">
+          <thead>
+            <tr>
+              <th>Color</th>
+              <th>Sample</th>
+              <th>Digit Value</th>
+              <th>Multiplier</th>
+              <th>Tolerance</th>
+              <th>Temperature Coefficient</th>
+            </tr>
+          </thead>
+          <tbody id="chartBody">
+          </tbody>
+        </table>
+      </div>
+      
+
+    </div>
+  </div>
+
+  <script>
+    const colorData = {
+      'black': { hex: '#2c2c2c', value: 0, multiplier: 1, tolerance: null, tempCoeff: null },
+      'brown': { hex: '#8B4513', value: 1, multiplier: 10, tolerance: 1, tempCoeff: 100 },
+      'red': { hex: '#FF0000', value: 2, multiplier: 100, tolerance: 2, tempCoeff: 50 },
+      'orange': { hex: '#FFA500', value: 3, multiplier: 1000, tolerance: null, tempCoeff: 15 },
+      'yellow': { hex: '#FFFF00', value: 4, multiplier: 10000, tolerance: null, tempCoeff: 25 },
+      'green': { hex: '#008000', value: 5, multiplier: 100000, tolerance: 0.5, tempCoeff: 20 },
+      'blue': { hex: '#008080', value: 6, multiplier: 1000000, tolerance: 0.25, tempCoeff: 10 },
+      'violet': { hex: '#8A2BE2', value: 7, multiplier: 10000000, tolerance: 0.1, tempCoeff: 5 },
+      'grey': { hex: '#808080', value: 8, multiplier: 100000000, tolerance: 0.05, tempCoeff: 1 },
+      'white': { hex: '#FFFFFF', value: 9, multiplier: 1000000000, tolerance: null, tempCoeff: null },
+      'gold': { hex: '#FFD700', value: null, multiplier: 0.1, tolerance: 5, tempCoeff: null },
+      'silver': { hex: '#C0C0C0', value: null, multiplier: 0.01, tolerance: 10, tempCoeff: null }
+    };
+
+    let bandCount = 4;
+    let selectedBandIndex = -1;
+    let bandColors = [];
+
+    function setBandCount(count) {
+      bandCount = count;
+      selectedBandIndex = -1;
+      bandColors = new Array(count).fill(null);
+      
+      // Update button states
+      document.querySelectorAll('.band-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      
+      renderBands();
+      calculateResistance();
+    }
+
+    function renderBands() {
+      const container = document.getElementById('bandsContainer');
+      container.innerHTML = '';
+      
+      const labels = {
+        4: ['1st', '2nd', 'Mult', 'Tol'],
+        5: ['1st', '2nd', '3rd', 'Mult', 'Tol'],
+        6: ['1st', '2nd', '3rd', 'Mult', 'Tol', 'Temp']
+      };
+
+      for (let i = 0; i < bandCount; i++) {
+        const band = document.createElement('div');
+        band.className = 'band';
+        band.style.backgroundColor = bandColors[i] ? colorData[bandColors[i]].hex : '#bdc3c7';
+        
+        const label = document.createElement('div');
+        label.className = 'band-label';
+        label.textContent = labels[bandCount][i];
+        band.appendChild(label);
+        
+        band.onclick = () => selectBand(i);
+        container.appendChild(band);
+      }
+    }
+
+    function selectBand(index) {
+      selectedBandIndex = index;
+      
+      // Update visual selection
+      document.querySelectorAll('.band').forEach((band, i) => {
+        band.classList.toggle('selected', i === index);
+      });
+    }
+
+    function renderColors() {
+      const grid = document.getElementById('colorsGrid');
+      grid.innerHTML = '';
+      
+      Object.entries(colorData).forEach(([colorName, colorInfo]) => {
+        const colorDiv = document.createElement('div');
+        colorDiv.className = 'color-option';
+        colorDiv.style.backgroundColor = colorInfo.hex;
+        colorDiv.title = `${colorName} (${colorInfo.value !== null ? colorInfo.value : 'N/A'})`;
+        
+        // Add border for white color visibility
+        if (colorName === 'white') {
+          colorDiv.style.border = '3px solid #ddd';
+        }
+        
+        const nameLabel = document.createElement('div');
+        nameLabel.className = 'color-name';
+        nameLabel.textContent = colorName;
+        colorDiv.appendChild(nameLabel);
+        
+        colorDiv.onclick = () => setColorForSelectedBand(colorName);
+        grid.appendChild(colorDiv);
+      });
+    }
+
+    function renderChart() {
+      const tbody = document.getElementById('chartBody');
+      tbody.innerHTML = '';
+      
+      Object.entries(colorData).forEach(([colorName, colorInfo]) => {
+        const row = document.createElement('tr');
+        
+        // Color name
+        const nameCell = document.createElement('td');
+        nameCell.textContent = colorName.charAt(0).toUpperCase() + colorName.slice(1);
+        nameCell.style.fontWeight = 'bold';
+        row.appendChild(nameCell);
+        
+        // Color sample
+        const sampleCell = document.createElement('td');
+        const colorSample = document.createElement('div');
+        colorSample.className = 'color-sample';
+        colorSample.style.backgroundColor = colorInfo.hex;
+        if (colorName === 'white') {
+          colorSample.style.border = '2px solid #333';
+        }
+        sampleCell.appendChild(colorSample);
+        row.appendChild(sampleCell);
+        
+        // Digit value
+        const digitCell = document.createElement('td');
+        digitCell.textContent = colorInfo.value !== null ? colorInfo.value : '—';
+        row.appendChild(digitCell);
+        
+        // Multiplier
+        const multCell = document.createElement('td');
+        if (colorInfo.multiplier >= 1) {
+          if (colorInfo.multiplier >= 1000000000) {
+            multCell.textContent = `×${colorInfo.multiplier / 1000000000}G`;
+          } else if (colorInfo.multiplier >= 1000000) {
+            multCell.textContent = `×${colorInfo.multiplier / 1000000}M`;
+          } else if (colorInfo.multiplier >= 1000) {
+            multCell.textContent = `×${colorInfo.multiplier / 1000}k`;
+          } else {
+            multCell.textContent = `×${colorInfo.multiplier}`;
+          }
+        } else {
+          multCell.textContent = `×${colorInfo.multiplier}`;
+        }
+        row.appendChild(multCell);
+        
+        // Tolerance
+        const tolCell = document.createElement('td');
+        tolCell.textContent = colorInfo.tolerance !== null ? `±${colorInfo.tolerance}%` : '—';
+        row.appendChild(tolCell);
+        
+        // Temperature coefficient
+        const tempCell = document.createElement('td');
+        tempCell.textContent = colorInfo.tempCoeff !== null ? `${colorInfo.tempCoeff} ppm/K` : '—';
+        row.appendChild(tempCell);
+        
+        tbody.appendChild(row);
+      });
+    }
+
+    function setColorForSelectedBand(colorName) {
+      if (selectedBandIndex === -1) {
+        alert('Please select a band first!');
+        return;
+      }
+
+      // Validate color choice based on band position
+      if (!isValidColorForBand(colorName, selectedBandIndex)) {
+        alert('Invalid color for this band position!');
+        return;
+      }
+
+      bandColors[selectedBandIndex] = colorName;
+      renderBands();
+      calculateResistance();
+      
+      // Auto-select next band
+      if (selectedBandIndex < bandCount - 1) {
+        selectBand(selectedBandIndex + 1);
+      }
+    }
+
+    function isValidColorForBand(colorName, bandIndex) {
+      const colorInfo = colorData[colorName];
+      
+      // For digit bands (first few bands), only colors with digit values are valid
+      if (bandIndex < bandCount - 2) {
+        return colorInfo.value !== null;
+      }
+      
+      // For multiplier band, all colors with multiplier are valid
+      if (bandIndex === bandCount - 2) {
+        return colorInfo.multiplier !== null;
+      }
+      
+      // For tolerance band, only colors with tolerance are valid
+      if (bandIndex === bandCount - 1 && bandCount <= 5) {
+        return colorInfo.tolerance !== null;
+      }
+      
+      // For 6-band temperature coefficient band, only colors with tempCoeff are valid
+      if (bandIndex === bandCount - 1 && bandCount === 6) {
+        return colorInfo.tempCoeff !== null;
+      }
+      
+      return true;
+    }
+
+    function calculateResistance() {
+      const resistanceEl = document.getElementById('resistanceValue');
+      const toleranceEl = document.getElementById('toleranceValue');
+      
+      if (bandColors.some(color => !color)) {
+        resistanceEl.textContent = 'Select colors to calculate';
+        toleranceEl.textContent = '';
+        return;
+      }
+
+      let resistance = 0;
+      let tolerance = '';
+      let tempCoeff = '';
+
+      if (bandCount === 4) {
+        // 4-band: digit1, digit2, multiplier, tolerance
+        const digit1 = colorData[bandColors[0]].value;
+        const digit2 = colorData[bandColors[1]].value;
+        const multiplier = colorData[bandColors[2]].multiplier;
+        const tol = colorData[bandColors[3]].tolerance;
+        
+        resistance = (digit1 * 10 + digit2) * multiplier;
+        tolerance = `±${tol}%`;
+      } else if (bandCount === 5) {
+        // 5-band: digit1, digit2, digit3, multiplier, tolerance
+        const digit1 = colorData[bandColors[0]].value;
+        const digit2 = colorData[bandColors[1]].value;
+        const digit3 = colorData[bandColors[2]].value;
+        const multiplier = colorData[bandColors[3]].multiplier;
+        const tol = colorData[bandColors[4]].tolerance;
+        
+        resistance = (digit1 * 100 + digit2 * 10 + digit3) * multiplier;
+        tolerance = `±${tol}%`;
+      } else if (bandCount === 6) {
+        // 6-band: digit1, digit2, digit3, multiplier, tolerance, temperature coefficient
+        const digit1 = colorData[bandColors[0]].value;
+        const digit2 = colorData[bandColors[1]].value;
+        const digit3 = colorData[bandColors[2]].value;
+        const multiplier = colorData[bandColors[3]].multiplier;
+        const tol = colorData[bandColors[4]].tolerance;
+        const temp = colorData[bandColors[5]].tempCoeff;
+        
+        resistance = (digit1 * 100 + digit2 * 10 + digit3) * multiplier;
+        tolerance = `±${tol}%`;
+        tempCoeff = ` | ${temp} ppm/K`;
+      }
+
+      resistanceEl.textContent = formatResistance(resistance);
+      toleranceEl.textContent = tolerance + tempCoeff;
+    }
+
+    function formatResistance(ohms) {
+      if (ohms >= 1000000) {
+        return `${(ohms / 1000000).toFixed(2)} MΩ`;
+      } else if (ohms >= 1000) {
+        return `${(ohms / 1000).toFixed(2)} kΩ`;
+      } else {
+        return `${ohms.toFixed(2)} Ω`;
+      }
+    }
+
+    function clearBands() {
+      bandColors = new Array(bandCount).fill(null);
+      selectedBandIndex = -1;
+      renderBands();
+      calculateResistance();
+    }
+
+    // Initialize
+    bandColors = new Array(bandCount).fill(null);
+    renderBands();
+    renderColors();
+    renderChart();
+    calculateResistance();
+  </script>
+</body>
+</html>
