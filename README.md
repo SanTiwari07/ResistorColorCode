@@ -65,3 +65,7 @@ Logic and color values are based on electronics resistor standards.
 ---
 
 Let me know if you want this in **light/dark mode preview**, **add your name**, or include **deployment instructions** for GitHub Pages.
+
+## Licence
+
+© 2026 Sanskar Tiwari. All rights reserved. You may view this project, but you need my written permission to use any part of it. See [LICENSE](LICENSE).
